@@ -98,7 +98,9 @@
                 pleaseEnterInvoiceNumber: '{{ __("notebook.please_enter_invoice_number") }}',
                 pleaseEnterAmount: '{{ __("notebook.please_enter_amount") }}',
                 pleaseSelectDate: '{{ __("notebook.please_select_date") }}',
-                pleaseEnterReason: '{{ __("notebook.please_enter_reason") }}'
+                pleaseEnterReason: '{{ __("notebook.please_enter_reason") }}',
+                noPhoneForSms: '{{ __("notebook.no_phone_for_sms") }}',
+                smsPrepareFailed: '{{ __("notebook.sms_prepare_failed") }}'
             },
             bankBalances: {
                 @foreach($storeBankAccounts as $account)

@@ -109,6 +109,15 @@
                                         </button>
                                     </div>
 
+                                    <!-- Direct Mobile SMS Button -->
+                                    <button type="button"
+                                            @click="shareStatementSms(activeCustomer)"
+                                            :disabled="Boolean(isSharingStatement)"
+                                            class="w-full flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white py-2.5 px-4 rounded-xl font-bold transition-all shadow-sm shadow-sky-600/20 text-xs disabled:opacity-50">
+                                        <i class="ph-bold ph-chat-text text-base"></i>
+                                        <span x-text="isSharingStatement === 'sms' ? '{{ __('general.loading') ?? 'جاري التجهيز...' }}' : '{{ __('notebook.send_sms') ?? 'رسالة جوال (SMS)' }}'"></span>
+                                    </button>
+
                                     <!-- Direct PDF Download Button -->
                                     <a :href="`${casherConfig.apiBase}/customers/${activeCustomer.id}/statement-pdf`"
                                        target="_blank"

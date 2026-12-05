@@ -730,10 +730,13 @@ class CasherNotebookController extends Controller
             $prefix = '972';
         }
 
-        $phone = $customer->phone ? preg_replace('/[^0-9]/', '', $customer->phone) : '';
-        if (str_starts_with($phone, '00')) {
-            $phone = substr($phone, 2);
+        $rawPhone = $customer->phone ? preg_replace('/[^0-9]/', '', $customer->phone) : '';
+        if (str_starts_with($rawPhone, '00')) {
+            $rawPhone = substr($rawPhone, 2);
         }
+
+        // Normalize phone number for WhatsApp deep link
+        $phone = $rawPhone;
         if (str_starts_with($phone, '05')) {
             // Apply chosen regional formatting prefix (972 or 970)
             $phone = $prefix . substr($phone, 1);
@@ -741,6 +744,17 @@ class CasherNotebookController extends Controller
             $phone = '970' . substr($phone, 3);
         } elseif (str_starts_with($phone, '970') && $prefix === '972') {
             $phone = '972' . substr($phone, 3);
+        }
+
+        // Normalize local phone number for SMS (e.g., 059xxxxxxx / 056xxxxxxx)
+        $smsPhone = $rawPhone;
+        if (str_starts_with($smsPhone, '972') || str_starts_with($smsPhone, '970')) {
+            $withoutPrefix = substr($smsPhone, 3);
+            if (str_starts_with($withoutPrefix, '5')) {
+                $smsPhone = '0' . $withoutPrefix;
+            }
+        } elseif (strlen($smsPhone) === 9 && str_starts_with($smsPhone, '5')) {
+            $smsPhone = '0' . $smsPhone;
         }
 
         $store = $customerWithMetrics->store ?? $customer->store;
@@ -769,9 +783,39 @@ class CasherNotebookController extends Controller
             ? 'https://api.whatsapp.com/send?phone=' . $phone . '&text=' . rawurlencode($message)
             : '';
 
+        // Format compact amount (omit trailing .00 to stay within single-SMS 70-char limit)
+        $smsAmount = rtrim(rtrim(number_format(abs($balance), 2, '.', ''), '0'), '.');
+        if ($smsAmount === '') {
+            $smsAmount = '0';
+        }
+
+        if ($balance > 0.005) {
+            $smsMessage = __('notebook.sms_debt_message', [
+                'name' => $customer->name,
+                'store' => $storeName,
+                'amount' => $smsAmount,
+                'currency' => $currency,
+            ]);
+        } elseif ($balance < -0.005) {
+            $smsMessage = __('notebook.sms_credit_message', [
+                'name' => $customer->name,
+                'store' => $storeName,
+                'amount' => $smsAmount,
+                'currency' => $currency,
+            ]);
+        } else {
+            $smsMessage = __('notebook.sms_cleared_message', [
+                'name' => $customer->name,
+                'store' => $storeName,
+                'currency' => $currency,
+            ]);
+        }
+
         return response()->json([
             'phone' => $phone,
             'whatsapp_url' => $whatsappUrl,
+            'sms_phone' => $smsPhone,
+            'sms_message' => $smsMessage,
             'download_url' => $signedUrl,
             'message' => $message,
             'has_phone' => !empty($phone),

@@ -249,12 +249,18 @@ return [
     'debt_limit_bypass_active' => 'Temporary bypass enabled — the debt limit will remain in effect after saving this transaction.',
     'temporary_bypass_toggle' => 'Temporarily bypass limit for this transaction only',
 
-    // Customer Statement Sharing & WhatsApp
+    // Customer Statement Sharing, WhatsApp & SMS
     'share_whatsapp' => 'Share via WhatsApp',
+    'send_sms' => 'Send SMS',
     'download_pdf' => 'Download Statement PDF',
     'download_pdf_statement' => 'Download Statement (PDF)',
     'whatsapp_greeting' => 'Hello :name, greetings from :store.',
     'whatsapp_balance_info' => 'Your current balance is: :amount :currency (:status).',
     'whatsapp_statement_link' => 'You can review and download your detailed statement via the following secure link:',
     'whatsapp_thank_you' => 'We are always glad to serve you 🙏',
+    'sms_debt_message' => 'Hello :name, your debt at :store is :amount :currency. Thank you',
+    'sms_credit_message' => 'Hello :name, your credit at :store is :amount :currency. Thank you',
+    'sms_cleared_message' => 'Hello :name, your account at :store is settled (0 :currency). Thank you',
+    'no_phone_for_sms' => 'No phone number is registered for this customer to send SMS.',
+    'sms_prepare_failed' => 'Failed to prepare SMS message.',
 ];

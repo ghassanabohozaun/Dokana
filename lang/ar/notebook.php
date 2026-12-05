@@ -252,12 +252,18 @@ return [
     'debt_limit_bypass_active' => 'التجاوز المؤقت مفعّل — سيبقى سقف الدين سارياً بعد تسجيل هذه الحركة.',
     'temporary_bypass_toggle' => 'تجاوز السقف مؤقتاً لهذه الحركة فقط',
 
-    // مشاركة كشف الحساب والواتساب
+    // مشاركة كشف الحساب والواتساب ورسائل الجوال
     'share_whatsapp' => 'مشاركة عبر واتساب',
+    'send_sms' => 'رسالة جوال (SMS)',
     'download_pdf' => 'تنزيل كشف حساب PDF',
     'download_pdf_statement' => 'تنزيل كشف الحساب (PDF)',
     'whatsapp_greeting' => 'مرحباً :name، تحياتنا لك من :store.',
     'whatsapp_balance_info' => 'رصيدك الحالي: :amount :currency (:status).',
     'whatsapp_statement_link' => 'يمكنك مراجعة وتحميل كشف الحساب التفصيلي من الرابط الآمن التالي:',
     'whatsapp_thank_you' => 'نسعد دائماً بخدمتكم وتواصلكم معنا 🙏',
+    'sms_debt_message' => 'مرحباً :name، قيمة الدين لدى :store :amount :currency. نشكر ثقتك',
+    'sms_credit_message' => 'مرحباً :name، رصيدك المتبقي لك لدى :store :amount :currency. نشكر ثقتك',
+    'sms_cleared_message' => 'مرحباً :name، حسابك لدى :store خالص (0 :currency). نشكر ثقتك',
+    'no_phone_for_sms' => 'لا يوجد رقم جوال مسجل لهذا العميل لإرسال رسالة SMS.',
+    'sms_prepare_failed' => 'تعذر تجهيز رسالة الجوال.',
 ];

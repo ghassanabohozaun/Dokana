@@ -582,24 +582,47 @@ function casherNotebook(passedConfig = {}) {
             this.isSavingCustomer = false;
         },
         
-        async shareStatementWhatsApp(customer, prefix = '972') {
-            if (!customer || this.isSharingStatement) return;
-            this.isSharingStatement = prefix;
+        async fetchStatementShareData(customer, prefix = '972', loadingKey = prefix) {
+            if (!customer || this.isSharingStatement) return null;
+            this.isSharingStatement = loadingKey;
             try {
                 const res = await fetch(`${this.apiBase}/customers/${customer.id}/statement-share?prefix=${prefix}`);
                 const data = await res.json();
-                if (res.ok && data.whatsapp_url) {
-                    window.open(data.whatsapp_url, '_blank');
-                } else if (!data.has_phone) {
-                    Toast.show(config.translations.warning || 'تنبيه', 'لا يوجد رقم جوال مسجل لهذا العميل لإرسال واتساب.', 'warning');
-                } else {
-                    Toast.show(config.translations.warning || 'تنبيه', 'تعذر إنشاء رابط الواتساب.', 'warning');
-                }
+                return { ok: res.ok, data };
             } catch (e) {
                 console.error(e);
                 Toast.show(config.translations.warning || 'تنبيه', 'حدث خطأ أثناء الاتصال.', 'warning');
+                return null;
             } finally {
                 this.isSharingStatement = false;
+            }
+        },
+
+        async shareStatementWhatsApp(customer, prefix = '972') {
+            const result = await this.fetchStatementShareData(customer, prefix, prefix);
+            if (!result) return;
+            const { ok, data } = result;
+            if (ok && data.whatsapp_url) {
+                window.open(data.whatsapp_url, '_blank');
+            } else if (!data.has_phone) {
+                Toast.show(config.translations.warning || 'تنبيه', 'لا يوجد رقم جوال مسجل لهذا العميل لإرسال واتساب.', 'warning');
+            } else {
+                Toast.show(config.translations.warning || 'تنبيه', 'تعذر إنشاء رابط الواتساب.', 'warning');
+            }
+        },
+
+        async shareStatementSms(customer) {
+            const result = await this.fetchStatementShareData(customer, '972', 'sms');
+            if (!result) return;
+            const { ok, data } = result;
+            if (ok && data.sms_phone && data.sms_message) {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                const separator = isIOS ? '&' : '?';
+                window.location.href = `sms:${data.sms_phone}${separator}body=${encodeURIComponent(data.sms_message)}`;
+            } else if (!data.has_phone) {
+                Toast.show(config.translations.warning || 'تنبيه', config.translations.noPhoneForSms || 'لا يوجد رقم جوال مسجل لهذا العميل لإرسال رسالة SMS.', 'warning');
+            } else {
+                Toast.show(config.translations.warning || 'تنبيه', config.translations.smsPrepareFailed || 'تعذر تجهيز رسالة الجوال.', 'warning');
             }
         },
 
