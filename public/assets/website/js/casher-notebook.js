@@ -598,6 +598,7 @@ function casherNotebook(passedConfig = {}) {
             }
         },
 
+        
         async shareStatementWhatsApp(customer, prefix = '972') {
             const result = await this.fetchStatementShareData(customer, prefix, prefix);
             if (!result) return;
