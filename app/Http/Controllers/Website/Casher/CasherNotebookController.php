@@ -811,6 +811,8 @@ class CasherNotebookController extends Controller
             ]);
         }
 
+        
+
         return response()->json([
             'phone' => $phone,
             'whatsapp_url' => $whatsappUrl,
