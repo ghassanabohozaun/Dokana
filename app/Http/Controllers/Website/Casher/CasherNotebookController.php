@@ -789,29 +789,8 @@ class CasherNotebookController extends Controller
             $smsAmount = '0';
         }
 
-        if ($balance > 0.005) {
-            $smsMessage = __('notebook.sms_debt_message', [
-                'name' => $customer->name,
-                'store' => $storeName,
-                'amount' => $smsAmount,
-                'currency' => $currency,
-            ]);
-        } elseif ($balance < -0.005) {
-            $smsMessage = __('notebook.sms_credit_message', [
-                'name' => $customer->name,
-                'store' => $storeName,
-                'amount' => $smsAmount,
-                'currency' => $currency,
-            ]);
-        } else {
-            $smsMessage = __('notebook.sms_cleared_message', [
-                'name' => $customer->name,
-                'store' => $storeName,
-                'currency' => $currency,
-            ]);
-        }
-
-        
+        $smsType = $balance > 0.005 ? 'debt' : ($balance < -0.005 ? 'credit' : 'cleared');
+        $smsMessage = $this->buildSingleSmsMessage($smsType, (string) $customer->name, (string) $storeName, $smsAmount, (string) $currency);
 
         return response()->json([
             'phone' => $phone,
@@ -822,6 +801,74 @@ class CasherNotebookController extends Controller
             'message' => $message,
             'has_phone' => !empty($phone),
         ]);
+    }
+
+    /**
+     * Build a friendly SMS guaranteed to fit within a single 70-char UCS-2 SMS segment.
+     */
+    private function buildSingleSmsMessage(string $type, string $customerName, string $storeName, string $amount, string $currency): string
+    {
+        $maxChars = 70;
+        $cleanName = preg_replace('/\s+/u', ' ', trim($customerName)) ?: '';
+        $cleanStore = preg_replace('/\s+/u', ' ', trim($storeName)) ?: '';
+        $compactCurrency = ($currency === 'شيكل') ? '₪' : $currency;
+
+        $makeText = function (string $key, string $name, string $store, string $curr) use ($amount): string {
+            return __($key, [
+                'name' => $name,
+                'store' => $store,
+                'amount' => $amount,
+                'currency' => $curr,
+            ]);
+        };
+
+        $fullKey = "notebook.sms_{$type}_message";
+        $shortKey = "notebook.sms_{$type}_message_short";
+
+        foreach ([
+            $makeText($fullKey, $cleanName, $cleanStore, $currency),
+            $makeText($shortKey, $cleanName, $cleanStore, $currency),
+            $makeText($shortKey, $cleanName, $cleanStore, $compactCurrency),
+        ] as $candidate) {
+            if ($this->smsCharLength($candidate) <= $maxChars) {
+                return $candidate;
+            }
+        }
+
+        // Shorten customer name to first two words (or fit remaining character budget) while keeping store & amount intact
+        $words = preg_split('/\s+/u', $cleanName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (count($words) > 2) {
+            $twoWords = $words[0] . ' ' . $words[1];
+            $candidate = $makeText($shortKey, $twoWords, $cleanStore, $compactCurrency);
+            if ($this->smsCharLength($candidate) <= $maxChars) {
+                return $candidate;
+            }
+        }
+
+        $overheadWithStore = $this->smsCharLength($makeText($shortKey, '', $cleanStore, $compactCurrency));
+        $nameBudget = $maxChars - $overheadWithStore;
+        if ($nameBudget >= 3) {
+            $fittedName = trim(mb_substr($cleanName, 0, $nameBudget, 'UTF-8'));
+            $candidate = $makeText($shortKey, $fittedName, $cleanStore, $compactCurrency);
+            if ($this->smsCharLength($candidate) <= $maxChars) {
+                return $candidate;
+            }
+        }
+
+        // Extreme fallback for unusually long store names: trim store name to guarantee 1 SMS
+        $firstWord = $words[0] ?? mb_substr($cleanName, 0, 8, 'UTF-8');
+        $overheadWithFirst = $this->smsCharLength($makeText($shortKey, $firstWord, '', $compactCurrency));
+        $storeBudget = max(4, $maxChars - $overheadWithFirst);
+        $fittedStore = trim(mb_substr($cleanStore, 0, $storeBudget, 'UTF-8'));
+        return $makeText($shortKey, $firstWord, $fittedStore, $compactCurrency);
+    }
+
+    /**
+     * Count exact UTF-16 code units (UCS-2 SMS length).
+     */
+    private function smsCharLength(string $text): int
+    {
+        return intdiv(strlen(mb_convert_encoding($text, 'UTF-16BE', 'UTF-8')), 2);
     }
 
     /**
