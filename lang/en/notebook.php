@@ -132,6 +132,7 @@ return [
     'this_month' => 'This Month',
     'collections' => 'Collections (Payments)',
     'collections_desc' => 'Money entered the register',
+    'direct_sales' => 'Direct Sales (Today)',
     'direct_sales_summary' => 'Direct Sales',
     'direct_sales_desc' => 'Direct Cash',
     'new_debts' => 'New Debts',

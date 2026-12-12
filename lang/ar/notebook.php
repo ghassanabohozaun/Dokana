@@ -134,6 +134,7 @@ return [
     'this_month' => 'هذا الشهر',
     'collections' => 'التحصيلات (دفعات)',
     'collections_desc' => 'أموال دخلت الصندوق',
+    'direct_sales' => 'مبيعات فورية (اليوم)',
     'direct_sales_summary' => 'المبيعات الفورية',
     'direct_sales_desc' => 'كاش مباشر',
     'new_debts' => 'ديون جديدة',
